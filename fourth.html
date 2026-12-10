@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JavaScript Concepts</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #eaf2f8;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: darkblue;
+        }
+
+        .project {
+            background: white;
+            padding: 15px;
+            margin: 15px auto;
+            width: 80%;
+            border-radius: 10px;
+        }
+
+        button {
+            background: blue;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #result {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>JavaScript Concepts</h1>
+<p>Understanding JavaScript Through Mini Projects</p>
+
+<!-- Project 1: Variables -->
+<div class="project">
+    <h2>1. Variables</h2>
+    <button onclick="showVariables()">Run</button>
+    <p id="output1"></p>
+</div>
+
+<!-- Project 2: Operators -->
+<div class="project">
+    <h2>2. Operators</h2>
+    <button onclick="showOperators()">Run</button>
+    <p id="output2"></p>
+</div>
+
+<!-- Project 3: Conditional Statements -->
+<div class="project">
+    <h2>3. If-Else Statement</h2>
+    <input type="number" id="age" placeholder="Enter your age">
+    <button onclick="checkAge()">Check</button>
+    <p id="output3"></p>
+</div>
+
+<!-- Project 4: Loops -->
+<div class="project">
+    <h2>4. For Loop</h2>
+    <button onclick="showLoop()">Run</button>
+    <p id="output4"></p>
+</div>
+
+<!-- Project 5: Functions -->
+<div class="project">
+    <h2>5. Functions</h2>
+    <button onclick="greet()">Click Me</button>
+    <p id="output5"></p>
+</div>
+
+<!-- Project 6: Arrays -->
+<div class="project">
+    <h2>6. Arrays</h2>
+    <button onclick="showArray()">Run</button>
+    <p id="output6"></p>
+</div>
+
+<!-- Project 7: Objects -->
+<div class="project">
+    <h2>7. Objects</h2>
+    <button onclick="showObject()">Run</button>
+    <p id="output7"></p>
+</div>
+
+<!-- Project 8: Event Handling -->
+<div class="project">
+    <h2>8. Event Handling</h2>
+    <button onclick="changeColor()">Change Background</button>
+</div>
+
+<script>
+
+// 1. Variables
+function showVariables() {
+    let name = "Student";
+    const course = "JavaScript";
+
+    document.getElementById("output1").innerHTML =
+        "Name: " + name + "<br>Course: " + course;
+}
+
+// 2. Operators
+function showOperators() {
+    let a = 10;
+    let b = 5;
+
+    let sum = a + b;
+    let difference = a - b;
+    let product = a * b;
+
+    document.getElementById("output2").innerHTML =
+        "Addition: " + sum +
+        "<br>Subtraction: " + difference +
+        "<br>Multiplication: " + product;
+}
+
+// 3. Conditional Statements
+function checkAge() {
+    let age = Number(document.getElementById("age").value);
+
+    if (age >= 18) {
+        document.getElementById("output3").innerHTML =
+            "You are an Adult";
+    }
+    else {
+        document.getElementById("output3").innerHTML =
+            "You are a Minor";
+    }
+}
+
+// 4. For Loop
+function showLoop() {
+    let result = "";
+
+    for (let i = 1; i <= 5; i++) {
+        result += i + "<br>";
+    }
+
+    document.getElementById("output4").innerHTML = result;
+}
+
+// 5. Functions
+function greet() {
+    document.getElementById("output5").innerHTML =
+        "Welcome to JavaScript!";
+}
+
+// 6. Arrays
+function showArray() {
+    let fruits = ["Apple", "Mango", "Orange"];
+
+    document.getElementById("output6").innerHTML =
+        fruits.join("<br>");
+}
+
+// 7. Objects
+function showObject() {
+    let student = {
+        name: "Arun",
+        age: 20,
+        department: "Computer Science"
+    };
+
+    document.getElementById("output7").innerHTML =
+        "Name: " + student.name +
+        "<br>Age: " + student.age +
+        "<br>Department: " + student.department;
+}
+
+// 8. Event Handling
+function changeColor() {
+    document.body.style.backgroundColor = "lightyellow";
+}
+
+</script>
+
+</body>
+</html>

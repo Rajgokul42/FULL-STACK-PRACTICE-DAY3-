@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Amazon Style Product Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #e3e6e6;
+        }
+
+        header {
+            background: #131921;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #ff9900;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+
+        .form-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            background: #ff9900;
+            color: black;
+            font-weight: bold;
+            margin: 4px;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .edit {
+            background: #198754;
+            color: white;
+        }
+
+        .cart {
+            background: #232f3e;
+            color: white;
+        }
+
+        .search {
+            margin-bottom: 20px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px #0002;
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+        }
+
+        .card h3 {
+            color: #222;
+        }
+
+        .price {
+            color: #b12704;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .category {
+            color: #666;
+        }
+
+        .cart-count {
+            color: #ff9900;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Amazon Style Shopping</h1>
+    <p>Product Card Management System</p>
+    <h3>Cart Items: <span class="cart-count" id="cartCount">0</span></h3>
+</header>
+
+<div class="container">
+
+    <div class="form-box">
+
+        <h2 id="formTitle">Add New Product</h2>
+
+        <input type="text" id="productName"
+            placeholder="Enter Product Name">
+
+        <input type="number" id="productPrice"
+            placeholder="Enter Product Price" min="0.01" step="0.01">
+
+        <input type="text" id="productCategory"
+            placeholder="Enter Product Category">
+
+        <input type="url" id="productImage"
+            placeholder="Enter Product Image URL (optional)">
+
+        <button onclick="addProduct()" id="submitBtn">
+            Add Product
+        </button>
+
+        <button onclick="clearForm()">
+            Clear
+        </button>
+
+    </div>
+
+    <h2>Our Products</h2>
+
+    <input type="text" id="search"
+        class="search"
+        placeholder="Search Products..."
+        oninput="displayProducts()">
+
+    <div class="products" id="productList"></div>
+
+</div>
+
+<script>
+
+let products = JSON.parse(
+    localStorage.getItem("products")
+) || [];
+
+let cart = JSON.parse(
+    localStorage.getItem("cart")
+) || [];
+
+let editIndex = -1;
+
+function saveProducts() {
+    localStorage.setItem(
+        "products",
+        JSON.stringify(products)
+    );
+}
+
+function saveCart() {
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(cart)
+    );
+}
+
+function addProduct() {
+
+    let name = document.getElementById("productName").value.trim();
+    let price = document.getElementById("productPrice").value;
+    let category = document.getElementById("productCategory").value.trim();
+    let image = document.getElementById("productImage").value.trim();
+
+    if (!name || !price || !category) {
+        alert("Please fill all required fields!");
+        return;
+    }
+
+    if (!Number.isFinite(Number(price)) || Number(price) <= 0) {
+        alert("Enter a valid product price!");
+        return;
+    }
+
+    let product = {
+        name: name,
+        price: Number(price),
+        category: category,
+        image: image
+    };
+
+    if (editIndex === -1) {
+        products.push(product);
+        alert("Product Added Successfully!");
+    } else {
+        products[editIndex] = product;
+        alert("Product Updated Successfully!");
+    }
+
+    saveProducts();
+    clearForm();
+    displayProducts();
+}
+
+function displayProducts() {
+
+    let list = document.getElementById("productList");
+
+    let search = document.getElementById("search")
+        .value.toLowerCase();
+
+    list.innerHTML = "";
+
+    products.forEach((product, index) => {
+
+        if (
+            product.name.toLowerCase().includes(search) ||
+            product.category.toLowerCase().includes(search)
+        ) {
+
+            let card = document.createElement("div");
+            card.className = "card";
+
+            let img = document.createElement("img");
+
+            const fallbackImage =
+                "https://placehold.co/300x180?text=Product";
+
+            img.src = product.image || fallbackImage;
+            img.alt = product.name;
+
+            img.onerror = () => {
+                img.onerror = null;
+                img.src = fallbackImage;
+            };
+
+            let title = document.createElement("h3");
+            title.textContent = product.name;
+
+            let category = document.createElement("p");
+            category.className = "category";
+            category.textContent = product.category;
+
+            let price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "₹" + product.price.toFixed(2);
+
+            let editBtn = document.createElement("button");
+            editBtn.className = "edit";
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => editProduct(index);
+
+            let deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.onclick = () => deleteProduct(index);
+
+            let cartBtn = document.createElement("button");
+            cartBtn.className = "cart";
+            cartBtn.textContent = "Add to Cart";
+            cartBtn.onclick = () => addToCart(index);
+
+            card.append(
+                img, title, category, price,
+                editBtn, deleteBtn, cartBtn
+            );
+
+            list.appendChild(card);
+        }
+    });
+
+    updateCart();
+}
+
+function editProduct(index) {
+
+    let product = products[index];
+
+    document.getElementById("productName").value = product.name;
+    document.getElementById("productPrice").value = product.price;
+    document.getElementById("productCategory").value = product.category;
+    document.getElementById("productImage").value = product.image;
+
+    editIndex = index;
+
+    document.getElementById("formTitle").textContent =
+        "Edit Product";
+
+    document.getElementById("submitBtn").textContent =
+        "Update Product";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteProduct(index) {
+
+    if (confirm("Delete this product?")) {
+
+        products.splice(index, 1);
+
+        saveProducts();
+        displayProducts();
+
+        alert("Product Deleted Successfully!");
+    }
+}
+
+function addToCart(index) {
+
+    cart.push(products[index]);
+
+    saveCart();
+    updateCart();
+
+    alert("Product Added to Cart!");
+}
+
+function updateCart() {
+
+    document.getElementById("cartCount").textContent =
+        cart.length;
+}
+
+function clearForm() {
+
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productCategory").value = "";
+    document.getElementById("productImage").value = "";
+
+    editIndex = -1;
+
+    document.getElementById("formTitle").textContent =
+        "Add New Product";
+
+    document.getElementById("submitBtn").textContent =
+        "Add Product";
+}
+
+displayProducts();
+
+</script>
+
+</body>
+</html>

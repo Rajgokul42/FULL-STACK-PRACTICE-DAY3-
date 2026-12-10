@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Record Management</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eaf2f8;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: darkblue;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            margin: auto;
+            width: 85%;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .delete {
+            background: red;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid gray;
+        }
+
+        th {
+            background: darkblue;
+            color: white;
+        }
+
+        #message {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Student Record Management System</h1>
+
+<div class="container">
+
+    <h2>Add Student</h2>
+
+    <input type="text" id="roll" placeholder="Enter Roll Number">
+    <input type="text" id="name" placeholder="Enter Student Name">
+    <input type="text" id="course" placeholder="Enter Course">
+
+    <br>
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <hr>
+
+    <h2>Search Student</h2>
+
+    <input type="text" id="search"
+    placeholder="Search by name or roll number">
+
+    <button onclick="searchStudent()">Search</button>
+    <button onclick="displayStudents()">Show All</button>
+
+    <hr>
+
+    <h2>Student Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="studentList"></tbody>
+    </table>
+
+    <br>
+
+    <button onclick="storeData()">Store Data</button>
+    <button onclick="fetchData()">Fetch Data</button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+// Student array
+let students = [];
+
+// ADD FUNCTION
+function addStudent() {
+
+    let roll = document.getElementById("roll").value.trim();
+    let name = document.getElementById("name").value.trim();
+    let course = document.getElementById("course").value.trim();
+
+    if (roll === "" || name === "" || course === "") {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if (students.some(s => s.roll === roll)) {
+        alert("Roll number already exists");
+        return;
+    }
+
+    let student = {
+        roll: roll,
+        name: name,
+        course: course
+    };
+
+    students.push(student);
+
+    displayStudents();
+
+    document.getElementById("roll").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("course").value = "";
+
+    showMessage("Student Added Successfully");
+}
+
+// DISPLAY FUNCTION
+function displayStudents() {
+
+    let output = "";
+
+    students.forEach((student, index) => {
+
+        output += `
+        <tr>
+            <td>${escapeHTML(student.roll)}</td>
+            <td>${escapeHTML(student.name)}</td>
+            <td>${escapeHTML(student.course)}</td>
+            <td>
+                <button class="delete"
+                onclick="deleteStudent(${index})">
+                Delete
+                </button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("studentList").innerHTML = output;
+}
+
+// SEARCH FUNCTION
+function searchStudent() {
+
+    let value = document.getElementById("search")
+        .value.trim().toLowerCase();
+
+    let result = students.filter(student =>
+        student.roll.toLowerCase() === value ||
+        student.name.toLowerCase().includes(value)
+    );
+
+    let output = "";
+
+    result.forEach(student => {
+
+        output += `
+        <tr>
+            <td>${escapeHTML(student.roll)}</td>
+            <td>${escapeHTML(student.name)}</td>
+            <td>${escapeHTML(student.course)}</td>
+            <td>Found</td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("studentList").innerHTML =
+        output;
+
+    showMessage(result.length + " Student(s) Found");
+}
+
+// DELETE FUNCTION
+function deleteStudent(index) {
+
+    if (confirm("Are you sure you want to delete?")) {
+
+        students.splice(index, 1);
+
+        displayStudents();
+
+        showMessage("Student Deleted Successfully");
+    }
+}
+
+// STORE FUNCTION
+function storeData() {
+
+    localStorage.setItem(
+        "studentData",
+        JSON.stringify(students)
+    );
+
+    showMessage("Data Stored Successfully");
+}
+
+// FETCH FUNCTION
+function fetchData() {
+
+    let data = localStorage.getItem("studentData");
+
+    if (data !== null) {
+
+        students = JSON.parse(data);
+
+        displayStudents();
+
+        showMessage("Data Fetched Successfully");
+
+    } else {
+
+        showMessage("No Stored Data Found");
+    }
+}
+
+// MESSAGE FUNCTION
+function showMessage(message) {
+
+    document.getElementById("message").innerHTML =
+        message;
+}
+
+// HTML escaping
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+// Load stored data when page opens
+fetchData();
+
+</script>
+
+</body>
+</html>

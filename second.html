@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eaf0f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: blue;
+        }
+
+        input {
+            padding: 10px;
+            margin: 8px 0;
+            width: 95%;
+            border: 1px solid gray;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 5px;
+        }
+
+        .delete {
+            background: red;
+        }
+
+        .edit {
+            background: green;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid gray;
+            text-align: center;
+        }
+
+        th {
+            background: blue;
+            color: white;
+        }
+
+        .search {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Management System</h1>
+
+    <h3>Add Student Details</h3>
+
+    <input type="text" id="roll"
+        placeholder="Enter Roll Number">
+
+    <input type="text" id="name"
+        placeholder="Enter Student Name">
+
+    <input type="email" id="email"
+        placeholder="Enter Email">
+
+    <input type="text" id="course"
+        placeholder="Enter Course">
+
+    <input type="number" id="age"
+        placeholder="Enter Age">
+
+    <button onclick="addStudent()" id="submitBtn">
+        Add Student
+    </button>
+
+    <h3>Search Student</h3>
+
+    <input type="text" id="search"
+        class="search"
+        placeholder="Search Student"
+        oninput="displayStudents()">
+
+    <h3>Student Records</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Course</th>
+                <th>Age</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="studentList"></tbody>
+    </table>
+
+    <h3 id="total">Total Students: 0</h3>
+
+</div>
+
+<script>
+
+let students = JSON.parse(
+    localStorage.getItem("students")
+) || [];
+
+let editIndex = -1;
+
+function saveData() {
+    localStorage.setItem(
+        "students",
+        JSON.stringify(students)
+    );
+}
+
+function addStudent() {
+
+    let roll = document.getElementById("roll").value.trim();
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let course = document.getElementById("course").value.trim();
+    let age = document.getElementById("age").value.trim();
+
+    if (!roll || !name || !email || !course || !age) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    if (!document.getElementById("email").checkValidity()) {
+        alert("Enter a valid email address!");
+        return;
+    }
+
+    if (Number(age) <= 0) {
+        alert("Enter a valid age!");
+        return;
+    }
+
+    let duplicate = students.some((s, i) =>
+        s.roll.toLowerCase() === roll.toLowerCase()
+        && i !== editIndex
+    );
+
+    if (duplicate) {
+        alert("Roll Number Already Exists!");
+        return;
+    }
+
+    let student = {
+        roll: roll,
+        name: name,
+        email: email,
+        course: course,
+        age: age
+    };
+
+    if (editIndex === -1) {
+        students.push(student);
+        alert("Student Added Successfully!");
+    } else {
+        students[editIndex] = student;
+        alert("Student Updated Successfully!");
+    }
+
+    saveData();
+
+    clearForm();
+    displayStudents();
+}
+
+function displayStudents() {
+
+    let list = document.getElementById("studentList");
+    let search = document.getElementById("search")
+        .value.toLowerCase();
+
+    list.innerHTML = "";
+
+    let filtered = students.map((s, index) => ({
+        ...s,
+        originalIndex: index
+    })).filter(s =>
+        s.name.toLowerCase().includes(search) ||
+        s.roll.toLowerCase().includes(search) ||
+        s.course.toLowerCase().includes(search)
+    );
+
+    filtered.forEach(s => {
+
+        let row = `
+        <tr>
+            <td>${escapeHTML(s.roll)}</td>
+            <td>${escapeHTML(s.name)}</td>
+            <td>${escapeHTML(s.email)}</td>
+            <td>${escapeHTML(s.course)}</td>
+            <td>${escapeHTML(s.age)}</td>
+
+            <td>
+                <button class="edit"
+                onclick="editStudent(${s.originalIndex})">
+                Edit</button>
+
+                <button class="delete"
+                onclick="deleteStudent(${s.originalIndex})">
+                Delete</button>
+            </td>
+        </tr>
+        `;
+
+        list.innerHTML += row;
+    });
+
+    document.getElementById("total").innerHTML =
+        "Total Students: " + students.length;
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function editStudent(index) {
+
+    let s = students[index];
+
+    document.getElementById("roll").value = s.roll;
+    document.getElementById("name").value = s.name;
+    document.getElementById("email").value = s.email;
+    document.getElementById("course").value = s.course;
+    document.getElementById("age").value = s.age;
+
+    editIndex = index;
+
+    document.getElementById("submitBtn").innerHTML =
+        "Update Student";
+}
+
+function deleteStudent(index) {
+
+    if (confirm("Are you sure you want to delete?")) {
+
+        students.splice(index, 1);
+
+        saveData();
+        displayStudents();
+
+        alert("Student Deleted Successfully!");
+    }
+}
+
+function clearForm() {
+
+    document.getElementById("roll").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("course").value = "";
+    document.getElementById("age").value = "";
+
+    editIndex = -1;
+
+    document.getElementById("submitBtn").innerHTML =
+        "Add Student";
+}
+
+displayStudents();
+
+</script>
+
+</body>
+</html>
